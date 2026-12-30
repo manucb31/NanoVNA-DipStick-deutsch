@@ -49,6 +49,14 @@ make TARGET=F303
 
 Die fertige Datei liegt danach in `build/H4.dfu`. Die Mac-App baut `mac-app/bauen.sh`.
 
+## Fehler und Fragen
+
+Bitte **hier** unter [Issues](https://github.com/manucb31/NanoVNA-DipStick-deutsch/issues) melden, nicht beim Original. Dude Tested ist für diese Fassung nicht verantwortlich.
+
+*Please report problems with this German version here, not to the original project.*
+
+Übersetzung, Erweiterungen und Mac-App sind mit Hilfe einer KI (Claude) entstanden.
+
 ## Dank und Lizenz
 
 - **DipStick** von Dude Tested and Friends: [Original](https://github.com/HamRadioDude/NanoVNA-DipStick), Beschreibung in [README-DipStick-Original.md](README-DipStick-Original.md)
