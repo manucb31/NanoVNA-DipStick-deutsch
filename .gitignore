@@ -5,3 +5,7 @@
 __pycache__/
 *.pyc
 *.app/
+bin/
+obj/
+/flasher/mac/dfu-util/dfu-util
+/flasher/mac/*.dfu

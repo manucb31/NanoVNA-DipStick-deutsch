@@ -90,7 +90,7 @@ enum { A_SMITH, A_RX, A_COAXT, A_COUNT };   // the SWR Chart is on the main menu
 #ifdef DT_V2
 #define DT_VERSION "DT-1.17"      // the DipStick these ports were last brought up to; they show their own version
 #else
-#define DT_VERSION "DT-2.01 de12"      // shown on the H4's About screen (keep main.c's "info" text in step)
+#define DT_VERSION "DT-2.01 de13"      // shown on the H4's About screen (keep main.c's "info" text in step)
 #endif
 #define DT_FV2_VERSION "V0.17"    // the NanoVNA-F V2 port's own version (the same number is in NANOVNA_F_V2/Makefile)
 #if defined(DT_FV2)
@@ -1549,7 +1549,47 @@ void dt_ui_enter(void) {
   dt_go(V_MENU, dt_own_cal() ? M_CHECK : M_CAL);   // first run: point at Calibrate
 }
 
+
+#ifndef DT_STARTBILD_ART
+#define DT_STARTBILD_ART const volatile      // volatile: der Inhalt wird nach dem Bauen ausgetauscht, der Compiler darf ihn nicht kennen
+#endif
+// Aufbau nicht aendern, die Mac-App schreibt hier hinein: Kennung, Platz, Laenge (0 = kein Bild), 4 Farben wie RGB565(), Daten
+static DT_STARTBILD_ART struct { char kennung[8]; uint16_t platz, laenge, farbe[4]; uint8_t daten[3000]; } dt_startbild __attribute__((used)) =
+  {{'D','T','B','I','L','D','0','1'}, 3000, 0, {RGB565(0,0,0), RGB565(255,255,255), RGB565(205,8,40), RGB565(150,45,35)}, {0}};
+_Static_assert(sizeof dt_startbild == 20 + 3000, "Startbild: Aufbau");
+// Startbild: 320 x 480, 4 Farben, gepackt mit deutsch/startbild.py. Arbeitsspeicher ist spi_buffer, der Stapel ist klein.
+static void dt_startbild_malen(void) {
+  uint16_t farbe[4]; const unsigned laenge = dt_startbild.laenge;
+  for (int i = 0; i < 4; i++) farbe[i] = dt_startbild.farbe[i];
+  uint16_t *p = (uint16_t *)spi_buffer + 320; uint8_t *z = (uint8_t *)(p + 768);     // z: Zeile darueber und aktuelle, je mit Rand
+  _Static_assert(sizeof(spi_buffer) >= (320 + 768) * 2 + 2 * 322, "Startbild: zu wenig Platz");
+  uint32_t r = 0xFFFFFFFF, code = 0; unsigned n = 0;
+  for (int i = 0; i < 768; i++) p[i] = 1024;
+  memset(z, 0, 2 * 322);
+  while (n < 4) code = code << 8 | dt_startbild.daten[n++];
+  for (int y = 0; y < 480; y++) {
+    uint8_t *o = z + (y & 1 ? 322 : 0) + 1, *u = z + (y & 1 ? 0 : 322) + 1;           // o: diese Zeile, u: die darueber
+    for (int x = 0; x < 320; x++) {
+      uint16_t *q = p + 3 * (o[x - 1] | u[x] << 2 | u[x + 1] << 4 | u[x - 1] << 6); int k = 1;
+      while (k < 4) {
+        uint16_t *w = q + k - 1; uint32_t m = (r >> 11) * *w;
+        if (code < m) { r = m; *w += (2048 - *w) >> 4; k = 2 * k; }
+        else { r -= m; code -= m; *w -= *w >> 4; k = 2 * k + 1; }
+        while (r < 1u << 24) { r <<= 8; code = code << 8 | (n < laenge ? dt_startbild.daten[n] : 0); n++; }
+      }
+      o[x] = (uint8_t)(k & 3); spi_buffer[x] = farbe[k & 3];
+    }
+    lcd_bulk(0, y, 320, 1);
+  }
+}
+static void dt_startbild_zeigen(void) {
+  if (dt_startbild.laenge < 5 || dt_startbild.laenge > sizeof dt_startbild.daten) return;      // leer oder unbrauchbar: gleich starten
+  dt_apply_rotation(); dt_startbild_malen();
+  for (int i = 0; i < 100 && !btn_check() && touch_check() != EVT_TOUCH_PRESSED; i++) chThdSleepMilliseconds(20);
+}
+
 void dt_ui_start(void) {
+  dt_startbild_zeigen();
   DT_LOG("dt start flags %x band %d", DT_CFG_FLAGS, DT_CFG_BAND);
   U.cab_loss_hf = U.cab_loss_vhf = U.cab_loss_band = -1; U.cab_band = -1;   // Cable Check: nothing measured yet (0 is 160m)
   DT_CFG_FLAGS |= DT_FLAG_METRES; dt_itu_apply(dt_itu_load());   // band edges + MODE table for the saved region

@@ -1,0 +1,30 @@
+NanoVNA Flasher für Windows 10 und 11 (64 Bit)
+by DO6MFD and DO6YL
+
+NUR für den NanoVNA-H4 (4 Zoll). Ohne Gewähr, Aufspielen auf eigene Gefahr.
+
+STARTEN
+1. Rechtsklick auf die ZIP-Datei, "Alle extrahieren".
+2. Im neuen Ordner NanoVNA-Flasher.exe öffnen. Nicht direkt aus der ZIP starten.
+3. Warnt Windows vor einem unbekannten Programm: "Weitere Informationen", dann "Trotzdem ausführen".
+
+NANOVNA VERBINDEN
+NanoVNA ausschalten und per USB anstecken. Drehschalter gedrückt halten und einschalten.
+Der Bildschirm bleibt dunkel (DFU-Modus). Im Programm wird der Punkt grün.
+
+TREIBER (nur einmal je PC, falls der Punkt nicht grün wird)
+1. NanoVNA im DFU-Modus angesteckt lassen, Zadig von https://zadig.akeo.ie laden und starten.
+2. Menü Options, "List All Devices" einschalten.
+3. "STM32 BOOTLOADER" wählen, daneben muss 0483 DF11 stehen. Nichts anderes auswählen!
+4. Rechts vom Pfeil "WinUSB" einstellen, "Install Driver" oder "Replace Driver" klicken.
+5. NanoVNA neu im DFU-Modus anstecken.
+
+AUFSPIELEN
+Firmware und Startbild wählen, dann "Aufspielen". Vorher wird automatisch gesichert, danach geprüft.
+Die Sicherungen liegen in Dokumente, Ordner "NanoVNA Sicherungen".
+Bei "Alles gut!" das NanoVNA aus- und normal wieder einschalten.
+
+HERKUNFT UND LIZENZ
+Firmware: DipStick DT-2.01 von Dude Tested and Friends, Basis NanoVNA-D von DiSlord und NanoVNA von edy555 (GPL).
+Quellcode der Firmware: https://github.com/manucb31/NanoVNA-DipStick-deutsch
+dfu-util 0.11 (GPL) mit libusb (LGPL): https://dfu-util.sourceforge.net
