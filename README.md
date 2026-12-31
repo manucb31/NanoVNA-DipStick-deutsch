@@ -22,12 +22,14 @@
 
 **Nur für den NanoVNA-H4 (4 Zoll).** Nicht für H, F, V2 oder andere Modelle. Inoffizielle Fassung ohne Gewähr, Aufspielen auf eigene Gefahr.
 
+Am einfachsten geht es mit dem **NanoVNA Flasher** (siehe unten). Von Hand mit `dfu-util`:
+
 1. Die `.dfu`-Datei unter **Releases** herunterladen.
 2. Gerät ausschalten und per USB anstecken. Drehschalter gedrückt halten und einschalten. Der Bildschirm bleibt meist dunkel (DFU-Modus).
 3. Zuerst den alten Stand sichern:
    `dfu-util -d 0483:df11 -a 0 -s 0x08000000:262144 -U sicherung.bin`
 4. Dann aufspielen:
-   `dfu-util -d 0483:df11 -a 0 -D NanoVNA-H4_DipStick-DT-2.01-deutsch-12-by-DO6MFD-DO6YL.dfu`
+   `dfu-util -d 0483:df11 -a 0 -D NanoVNA-H4_DipStick-DT-2.01-deutsch-13-by-DO6MFD-DO6YL.dfu`
 5. Aus- und normal wieder einschalten, danach die Kalibrierung prüfen.
 
 ## NanoVNA Flasher
@@ -35,9 +37,9 @@
 Spielt die Firmware ohne Befehle auf: sichert vorher automatisch, prüft danach durch Zurücklesen, spielt Sicherungen zurück und setzt ein eigenes Startbild ein (320 x 480 Punkte, 4 Farben, am besten Logos oder Text).
 
 - **Mac** (ab macOS 13): am echten NanoVNA-H4 getestet, auf einem Mac mit Apple-Chip. Quellcode in `flasher/mac`.
-- **Windows 10 und 11** (64 Bit): noch in Erprobung, am echten Gerät noch nicht getestet. Quellcode in `flasher/windows`.
+- **Windows 10 und 11** (64 Bit): auf unserem Windows-PC getestet. Einmalig kann ein USB-Treiber nötig sein, das Programm erklärt die Schritte. Quellcode in `flasher/windows`.
 
-Fassung 13 und der Flasher kommen als fertiger Download mit dem nächsten Release. Bis dahin liegt unter Releases die Fassung 12.
+`NanoVNA-Flasher-Mac.zip` oder `NanoVNA-Flasher-Windows.zip` unter **Releases** laden und ganz entpacken. Die Firmware ist schon dabei. Beide Programme sind nicht von Apple oder Microsoft verifiziert, deshalb kommt beim ersten Öffnen eine Warnung. Was dann zu tun ist, steht in der beigelegten `LIESMICH.txt`.
 
 ## NanoVNA Live (App für den Mac)
 
@@ -74,7 +76,7 @@ Bitte **hier** unter [Issues](https://github.com/manucb31/NanoVNA-DipStick-deuts
 - **DipStick** von Dude Tested and Friends: [Original](https://github.com/HamRadioDude/NanoVNA-DipStick), Beschreibung in [README-DipStick-Original.md](README-DipStick-Original.md)
 - **NanoVNA-D** von [DiSlord](https://github.com/DiSlord/NanoVNA-D)
 - **NanoVNA** von [edy555](https://github.com/ttrftech/NanoVNA)
-- **dfu-util** (GPL) und **libusb** (LGPL) im NanoVNA Flasher, Quellen in `flasher/mac/dfu-util`
+- **dfu-util** (GPL) und **libusb** (LGPL) im NanoVNA Flasher, Quellen in `flasher/mac/dfu-util`. Das `dfu-util.exe` für Windows ist das offizielle Paket 0.11, laut dessen Beschreibung mit [libusb v1.0.24-66-g1a90627](https://github.com/libusb/libusb/commit/1a90627)
 
 Geändert vom 29. bis 31.12.2026 von DO6MFD und DO6YL. Freie Software unter der GPL, siehe [LICENSE](LICENSE).
 
